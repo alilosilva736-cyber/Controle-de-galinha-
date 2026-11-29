@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Controle de Galinhas</title>
+<style>
+:root{--g:#176b3a;--g2:#e8f4ec;--bg:#f4f7f4;--ink:#17231b;--muted:#66736a;--line:#dce6de}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:var(--g);color:white;padding:20px 16px 16px}header h1{margin:0;font-size:23px}header p{margin:5px 0 0;opacity:.9;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:3px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+nav button{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 3px;color:var(--ink);font-size:12px}
+nav button.active{background:var(--g2);border-color:var(--g);color:var(--g);font-weight:700}
+h2{font-size:18px;margin:3px 0 12px}.panel{margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8ce;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.primary{background:var(--g);color:white;border:0;border-radius:9px;padding:12px 15px;font-weight:700;margin-top:12px;width:100%}
+button.secondary{background:var(--g2);color:var(--g);border:1px solid #c5dfcd;border-radius:9px;padding:10px;margin:4px 4px 4px 0}
+.item{border-top:1px solid var(--line);padding:10px 0}.item:first-child{border-top:0}.muted{color:var(--muted);font-size:12px}.empty{color:var(--muted);padding:12px 0}
+.hidden{display:none!important}.notice{background:#fff8df;border:1px solid #efdf9e;padding:11px;border-radius:10px;font-size:13px;margin:12px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);padding:9px 14px;text-align:center;font-size:11px;color:var(--muted)}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><h1>🐔 Controle de Galinhas</h1><p>Sua criação organizada em um só lugar</p></header>
+<main>
+<div class="stats">
+ <div class="stat"><small>Aves no plantel</small><strong id="sAves">0</strong></div>
+ <div class="stat"><small>Mortes registradas</small><strong id="sMortes">0</strong></div>
+ <div class="stat"><small>Pesagens</small><strong id="sPesos">0</strong></div>
+ <div class="stat"><small>Saldo registrado</small><strong id="sSaldo">R$ 0,00</strong></div>
+</div>
+<nav id="nav">
+<button class="active" data-tab="plantel">🐣 Plantel</button><button data-tab="peso">⚖️ Peso</button><button data-tab="racao">🌽 Ração</button><button data-tab="saude">💉 Saúde</button><button data-tab="dinheiro">💰 Dinheiro</button><button data-tab="relatorio">📊 Relatório</button><button data-tab="backup">🔄 Backup</button>
+</nav>
+<section id="plantel" class="tab">
+<div class="panel"><h2>Registrar entrada ou saída de aves</h2>
+<div class="row"><div><label>Data</label><input id="pData" type="date"></div><div><label>Quantidade</label><input id="pQtd" type="number" min="1" placeholder="Ex.: 100"></div></div>
+<label>Tipo de registro</label><select id="pTipo"><option value="entrada">Entrada de aves</option><option value="morte">Morte</option><option value="venda">Saída por venda</option><option value="outro">Outra saída</option></select>
+<label>Descrição (opcional)</label><input id="pDesc" placeholder="Ex.: pintinhos pescoço pelado">
+<button class="primary" onclick="add('plantel')">Salvar registro</button></div>
+<div class="panel"><h2>Histórico do plantel</h2><div id="plantelList"></div></div></section>
+<section id="peso" class="tab hidden"><div class="panel"><h2>Registrar pesagem</h2>
+<div class="row"><div><label>Data</label><input id="wData" type="date"></div><div><label>Idade (dias)</label><input id="wIdade" type="number" min="0"></div></div>
+<div class="row"><div><label>Peso (gramas)</label><input id="wPeso" type="number" min="1" placeholder="Ex.: 850"></div><div><label>Quantidade pesada</label><input id="wQtd" type="number" min="1" value="1"></div></div>
+<label>Observação</label><input id="wObs" placeholder="Ex.: peso médio de 5 aves"><button class="primary" onclick="add('peso')">Salvar pesagem</button></div><div class="panel"><h2>Histórico de pesagens</h2><div id="pesoList"></div></div></section>
+<section id="racao" class="tab hidden"><div class="panel"><h2>Registrar uso ou compra de ração</h2>
+<div class="row"><div><label>Data</label><input id="rData" type="date"></div><div><label>Quantidade (kg)</label><input id="rKg" type="number" min="0.1" step="0.1"></div></div>
+<div class="row"><div><label>Tipo</label><select id="rTipo"><option>Compra</option><option>Consumo</option></select></div><div><label>Valor (R$), se houver</label><input id="rValor" type="number" min="0" step="0.01"></div></div>
+<label>Descrição</label><input id="rObs" placeholder="Ex.: ração inicial"><button class="primary" onclick="add('racao')">Salvar ração</button></div><div class="panel"><h2>Histórico de ração</h2><div id="racaoList"></div></div></section>
+<section id="saude" class="tab hidden"><div class="panel"><h2>Vacinas e medicamentos</h2>
+<div class="row"><div><label>Data</label><input id="hData" type="date"></div><div><label>Tipo</label><select id="hTipo"><option>Vacina</option><option>Medicamento</option><option>Outro cuidado</option></select></div></div>
+<label>Nome do produto ou cuidado</label><input id="hNome" placeholder="Nome conforme orientação técnica">
+<label>Idade das aves (dias)</label><input id="hIdade" type="number" min="0">
+<label>Observações</label><textarea id="hObs" rows="2" placeholder="Lote, orientação recebida, responsável..."></textarea>
+<button class="primary" onclick="add('saude')">Salvar cuidado</button></div><div class="panel"><h2>Histórico de saúde</h2><div id="saudeList"></div></div></section>
+<section id="dinheiro" class="tab hidden"><div class="panel"><h2>Gastos e vendas</h2>
+<div class="row"><div><label>Data</label><input id="dData" type="date"></div><div><label>Tipo</label><select id="dTipo"><option value="gasto">Gasto</option><option value="venda">Venda</option></select></div></div>
+<div class="row"><div><label>Valor (R$)</label><input id="dValor" type="number" min="0.01" step="0.01"></div><div><label>Categoria</label><select id="dCat"><option>Ração</option><option>Pintinhos</option><option>Medicamentos</option><option>Equipamentos</option><option>Venda de aves</option><option>Ovos</option><option>Outros</option></select></div></div>
+<label>Descrição</label><input id="dDesc" placeholder="Ex.: venda de 3 frangos"><button class="primary" onclick="add('dinheiro')">Salvar lançamento</button></div><div class="panel"><h2>Histórico financeiro</h2><div id="dinheiroList"></div></div></section>
+<section id="relatorio" class="tab hidden"><div class="panel"><h2>Resumo da criação</h2><div id="report"></div></div></section>
+<section id="backup" class="tab hidden"><div class="panel"><h2>Backup e transferência</h2><p class="muted">Os dados ficam salvos neste aparelho. Use exportar para guardar uma cópia e importar no outro celular.</p>
+<button class="secondary" onclick="exportData()">⬇️ Exportar backup</button>
+<label>Importar backup JSON</label><input type="file" id="importFile" accept="application/json"><button class="primary" onclick="importData()">Importar backup neste celular</button>
+<div class="notice"><b>Atenção:</b> nesta primeira versão, os dois celulares ainda não sincronizam automaticamente. Para compartilhar em tempo real, será necessário conectar um banco de dados na nuvem e configurar as permissões com segurança.</div>
+<button class="secondary" onclick="clearData()">Apagar todos os dados deste aparelho</button></div></section>
+</main><footer>Controle de Galinhas • Versão inicial • Dados salvos neste aparelho</footer>
+<script>
+const keys=['plantel','peso','racao','saude','dinheiro'];let db={};keys.forEach(k=>db[k]=JSON.parse(localStorage.getItem('cg_'+k)||'[]'));
+const today=new Date().toISOString().slice(0,10);document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
+function save(){keys.forEach(k=>localStorage.setItem('cg_'+k,JSON.stringify(db[k])));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function add(k){let o={id:Date.now(),date:val(({plantel:'pData',peso:'wData',racao:'rData',saude:'hData',dinheiro:'dData'})[k])};
+if(k==='plantel'){o.qty=+val('pQtd');o.type=val('pTipo');o.desc=val('pDesc');if(!o.qty||o.qty<1)return alert('Informe uma quantidade válida.')}
+if(k==='peso'){o.age=+val('wIdade');o.weight=+val('wPeso');o.qty=+val('wQtd');o.obs=val('wObs');if(!o.weight||o.weight<1)return alert('Informe o peso em gramas.')}
+if(k==='racao'){o.kg=+val('rKg');o.type=val('rTipo');o.value=+val('rValor')||0;o.obs=val('rObs');if(!o.kg||o.kg<=0)return alert('Informe a quantidade em kg.')}
+if(k==='saude'){o.type=val('hTipo');o.name=val('hNome');o.age=val('hIdade');o.obs=val('hObs');if(!o.name)return alert('Informe o nome do cuidado.')}
+if(k==='dinheiro'){o.type=val('dTipo');o.value=+val('dValor');o.cat=val('dCat');o.desc=val('dDesc');if(!o.value||o.value<=0)return alert('Informe um valor válido.')}
+db[k].unshift(o);save();document.querySelectorAll('#'+k+' input:not([type=date]),#'+k+' textarea').forEach(x=>{if(x.id!=='wQtd')x.value=''});alert('Registro salvo!')}
+function money(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function list(k){let el=document.getElementById(k+'List');if(!db[k].length){el.innerHTML='<div class="empty">Nenhum registro ainda.</div>';return}
+el.innerHTML=db[k].map(o=>{let s='';if(k==='plantel')s=`${o.qty} aves • ${o.type==='entrada'?'Entrada':o.type==='morte'?'Morte':o.type==='venda'?'Venda':'Saída'} ${o.desc||''}`;
+if(k==='peso')s=`${o.weight} g • ${o.age||0} dias • ${o.qty} ave(s) ${o.obs||''}`;
+if(k==='racao')s=`${o.kg} kg • ${o.type} • ${money(o.value)} ${o.obs||''}`;
+if(k==='saude')s=`${o.type}: ${o.name} • idade ${o.age||0} dias ${o.obs||''}`;
+if(k==='dinheiro')s=`${o.type==='venda'?'Venda':'Gasto'} • ${money(o.value)} • ${o.cat} ${o.desc||''}`;
+return `<div class="item"><b>${s}</b><div class="muted">${o.date||''}</div><button class="secondary" onclick="removeItem('${k}',${o.id})">Excluir</button></div>`}).join('')}
+function removeItem(k,id){if(confirm('Excluir este registro?')){db[k]=db[k].filter(x=>x.id!==id);save()}}
+function render(){keys.forEach(list);let entradas=db.plantel.filter(x=>x.type==='entrada').reduce((a,x)=>a+x.qty,0),saidas=db.plantel.filter(x=>x.type!=='entrada').reduce((a,x)=>a+x.qty,0),mort=db.plantel.filter(x=>x.type==='morte').reduce((a,x)=>a+x.qty,0);
+document.getElementById('sAves').textContent=Math.max(0,entradas-saidas);document.getElementById('sMortes').textContent=mort;document.getElementById('sPesos').textContent=db.peso.length;
+let vendas=db.dinheiro.filter(x=>x.type==='venda').reduce((a,x)=>a+x.value,0),gastos=db.dinheiro.filter(x=>x.type==='gasto').reduce((a,x)=>a+x.value,0);
+document.getElementById('sSaldo').textContent=money(vendas-gastos);
+document.getElementById('report').innerHTML=`<p>Aves registradas atualmente: <b>${Math.max(0,entradas-saidas)}</b></p><p>Total de entradas: <b>${entradas}</b></p><p>Total de mortes: <b>${mort}</b></p><p>Pesagens registradas: <b>${db.peso.length}</b></p><p>Ração registrada: <b>${db.racao.reduce((a,x)=>a+x.kg,0).toFixed(1)} kg</b> (soma de compras e consumos)</p><p>Vendas: <b>${money(vendas)}</b></p><p>Gastos: <b>${money(gastos)}</b></p><p>Saldo: <b>${money(vendas-gastos)}</b></p>`}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='relatorio')render()});
+function exportData(){let blob=new Blob([JSON.stringify({version:1,db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-controle-galinhas.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(){let f=document.getElementById('importFile').files[0];if(!f)return alert('Escolha um arquivo de backup.');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);keys.forEach(k=>db[k]=Array.isArray(x.db[k])?x.db[k]:[]);save();alert('Backup importado!')}catch(e){alert('Arquivo inválido.')}};r.readAsText(f)}
+function clearData(){if(confirm('Tem certeza? Esta ação apaga os dados deste aparelho. Exporte um backup antes.')){keys.forEach(k=>db[k]=[]);save()}}
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.warn));
+}
+</script>
+</body></html>
